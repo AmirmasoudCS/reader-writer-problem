@@ -22,7 +22,7 @@ void* reader(void* arg){
     sem_post(&service_queue);
     sem_post(&reader_count_me);
 
-    printf("Reader %d is reading: %d\n",id,shared_data);
+    printf(BLUE "Reader %d is reading: %d\n" RESET,id,shared_data);
     sleep(2);
     sem_wait(&reader_count_me);
     reader_counter--;
@@ -38,7 +38,7 @@ void* writer(void* arg){
     sem_post(&service_queue);
     shared_data++;
 
-    printf("Writer %d is writing: %d\n",id,shared_data);
+    printf(YELLOW "Writer %d is writing: %d\n" RESET,id,shared_data);
     sleep(2);
     sem_post(&resource);
     return NULL;
