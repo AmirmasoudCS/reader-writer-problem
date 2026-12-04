@@ -2,6 +2,8 @@
 #include <pthread.h>
 #include <semaphore.h>
 #include <unistd.h>
+#include <stdlib.h>
+#include <time.h>
 
 #define N_READERS  8
 #define N_WRITERS  3
@@ -54,14 +56,31 @@ int main(void){
     sem_init(&reader_count_me, 0, 1);
     sem_init(&resource, 0, 1);
 
-    for(int i=0; i<N_READERS; i++){
-        reader_ids[i] = i+1;
-        pthread_create(&readers[i], NULL, reader, &reader_ids[i]);
+    srand(time(NULL));
+    int order[N_READERS + N_WRITERS];
+    for(int i=0; i<N_READERS; i++) order[i] = 0;
+    for(int i=N_READERS; i<N_READERS+N_WRITERS; i++) order[i] = 1;
+    for(int i=N_READERS+N_WRITERS-1; i>0; i--){
+        int j = rand() % (i+1);
+        int temp = order[i];
+        order[i] = order[j];
+        order[j] = temp;
     }
-    for(int j=0; j<N_WRITERS; j++){
-        writer_ids[j] = j+1;
-        pthread_create(&writers[j], NULL, writer, &writer_ids[j]);
+
+    int reader_index = 0, writer_index = 0;
+    for(int i=0; i<N_READERS+N_WRITERS; i++){
+        if(order[i] == 0){
+            reader_ids[reader_index] = reader_index+1;
+            pthread_create(&readers[reader_index], NULL, reader, &reader_ids[reader_index]);
+            reader_index++;
+        }
+        else{
+            writer_ids[writer_index] = writer_index+1;
+            pthread_create(&writers[writer_index], NULL, writer, &writer_ids[writer_index]);
+            writer_index++;
+        }
     }
+    
     for(int i=0; i<N_READERS; i++){
         pthread_join(readers[i], NULL);
     }
