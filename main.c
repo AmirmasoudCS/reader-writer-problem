@@ -58,7 +58,12 @@ int main(void){
         writer_ids[j] = j+1;
         pthread_create(&writers[j], NULL, writer, &writer_ids[j]);
     }
-    
+    for(i=0; i<N_READERS; i++){
+        pthread_join(readers[i], NULL);
+    }
+    for(j=0; j<N_WRITERS; j++){
+        pthread_join(writers[j], NULL);
+    }
 
     return 0;
 }
