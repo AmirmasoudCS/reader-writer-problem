@@ -6,6 +6,10 @@
 #define N_READERS  8
 #define N_WRITERS  3
 
+#define BLUE   "\033[34m"
+#define YELLOW "\033[33m"
+#define RESET  "\033[0m"
+
 sem_t service_queue, reader_count_me, resource;
 int reader_counter =0, shared_data =0;
 
