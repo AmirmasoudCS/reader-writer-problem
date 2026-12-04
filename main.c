@@ -65,5 +65,9 @@ int main(void){
         pthread_join(writers[j], NULL);
     }
 
+    sem_destroy(&service_queue);
+    sem_destroy(&resource);
+    sem_destroy(&reader_count_me);
+
     return 0;
 }
