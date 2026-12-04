@@ -3,8 +3,8 @@
 #include <semaphore.h>
 #include <unistd.h>
 
-#define N_READERS = 8
-#define N_WRITERS = 3
+#define N_READERS  8
+#define N_WRITERS  3
 
 sem_t service_queue, reader_count_me, resource;
 int reader_counter =0, shared_data =0;
@@ -16,7 +16,7 @@ void* reader(void* arg){
     reader_counter++;
     if(reader_counter==1) sem_wait(&resource);
     sem_post(&service_queue);
-    sem_post(reader_count_me);
+    sem_post(&reader_count_me);
 
     printf("Reader %d is reading: %d\n",id,shared_data);
     sleep(2);
@@ -30,7 +30,7 @@ void* reader(void* arg){
 void* writer(void* arg){
     int id = *(int*)arg;
     sem_wait(&service_queue);
-    sem_wait(resource);
+    sem_wait(&resource);
     sem_post(&service_queue);
     shared_data++;
 
@@ -58,10 +58,10 @@ int main(void){
         writer_ids[j] = j+1;
         pthread_create(&writers[j], NULL, writer, &writer_ids[j]);
     }
-    for(i=0; i<N_READERS; i++){
+    for(int i=0; i<N_READERS; i++){
         pthread_join(readers[i], NULL);
     }
-    for(j=0; j<N_WRITERS; j++){
+    for(int j=0; j<N_WRITERS; j++){
         pthread_join(writers[j], NULL);
     }
 
