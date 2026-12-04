@@ -23,3 +23,16 @@ void* reader(void* arg){
     sem_post(&reader_count_me);
     return NULL;
 }
+
+void* writer(void* arg){
+    int id = *(int*)arg;
+    sem_wait(&service_queue);
+    sem_wait(resource);
+    sem_post(&service_queue);
+    shared_data++;
+
+    printf("Writer %d is writing: %d\n",id,shared_data);
+    sleep(2);
+    sem_post(&resource);
+    return NULL;
+}
